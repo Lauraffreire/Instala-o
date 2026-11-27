@@ -1,5 +1,5 @@
-/* Configuração pública. Nunca colocar aqui chaves secret/service_role. */
+/* Projeto exclusivo de Pages of You Fase 2. */
 window.POY_SUPABASE_CONFIG = Object.freeze({
-  url: 'https://jhvkulhkskmnhvydnyzy.supabase.co',
-  publishableKey: 'sb_publishable_PkBG22SVz4YVLlf_J8rxeA_frNlu39N'
+  url: 'https://zpiundmxjmxmqeqgujuj.supabase.co',
+  publishableKey: 'sb_publishable_CcNXCgWEu-IEdHZgx6jrrw_rg-6N-HY'
 });
