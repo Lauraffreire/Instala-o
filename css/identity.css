@@ -134,13 +134,13 @@ select {
 }
 
 .installation-site {
-  background: var(--green);
+  background: #16372c;
   color: var(--paper);
 }
 
 .installation-site header,
 .installation-site footer {
-  border-color: #e7ad5166;
+  border-color: #e7ad5133;
 }
 
 .installation-site #shelf {
@@ -178,16 +178,16 @@ body.installation-site {
 .installation-site header {
   flex: 0 0 auto;
   justify-content: center;
-  padding: clamp(12px, 3vh, 28px) 20px;
+  padding: 1.25dvh 20px 3dvh;
 }
 
 .installation-site h1.installation-title {
   margin: 0;
-  padding: 8px 18px 12px;
+  padding: .12em .18em;
   background: var(--paper);
   color: var(--green);
-  border-right: 5px solid var(--yellow);
-  font: 800 clamp(32px, min(7vw, 11vh), 100px)/1.08 var(--sans);
+  border-right: .08em solid var(--yellow);
+  font: 800 clamp(24px, min(6.35vw, 11.4dvh), 120px)/1.05 var(--sans);
   letter-spacing: -.065em;
   white-space: nowrap;
 }
@@ -201,7 +201,7 @@ body.installation-site {
 .installation-site #installation {
   flex: 1 1 0;
   min-height: 0;
-  padding: 16px 5vw 20px;
+  padding: 0 3.85vw 2.2dvh 4.1vw;
 }
 
 .installation-site #shelf {
@@ -213,22 +213,52 @@ body.installation-site {
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
-  padding-top: 24px;
+  gap: 1.28vw;
+  padding: 0 2vw;
+  border-bottom-width: clamp(2px, .46vw, 8px);
 }
 
 .installation-site #shelf .spine {
-  flex: 1 0 clamp(80px, 10vw, 160px);
-  min-width: 80px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 max(42px, 10.25vw);
+  max-width: none;
+  padding: 0;
+  --spine-corner: clamp(3px, .5vw, 9px);
+  border-radius: var(--spine-radius, var(--spine-corner) var(--spine-corner) 0 0);
+  box-shadow: inset 0 0 0 1px #f7eed52e, inset 3px 0 #ffffff16;
 }
 
-.installation-site #shelf .spine-preset {
-  border-radius: var(--spine-radius);
+.installation-site #shelf .spine::before {
+  inset: 1.5% 5%;
+  border: 1px solid #f7eed526;
+  opacity: 1;
+}
+
+.installation-site #shelf .spine::after {
+  bottom: 10%;
+  width: clamp(5px, 1.15vw, 20px);
+  height: clamp(2px, .32vw, 5px);
+  background: #f7eed5;
+}
+
+.installation-site #shelf .spine span {
+  max-height: 75%;
+  font-size: clamp(10px, 1.7vw, 30px);
+}
+
+.installation-site .shelf-slide {
+  top: 54%;
+  width: clamp(22px, 3.3vw, 52px);
+  height: clamp(22px, 3.3vw, 52px);
+  padding: 0 0 .13em;
+  font-size: clamp(20px, 3.1vw, 46px);
+  transform: translateY(-50%);
   box-shadow: none;
 }
 
-.installation-site .spine-preset::before,
-.installation-site .spine-preset::after {
-  content: none;
+.installation-site #shelf-right {
+  right: 0;
 }
 
 .installation-site #shelf::-webkit-scrollbar {
@@ -238,14 +268,19 @@ body.installation-site {
 .installation-site footer {
   flex: 0 0 auto;
   min-height: 0;
-  padding: 12px 4vw;
+  padding: 1.2dvh 3vw;
+  gap: 4px 2vw;
+  flex-wrap: wrap;
+  font-size: clamp(9px, .85vw, 16px);
 }
 
-@media (max-height: 500px), (max-width: 600px) {
-  .installation-site footer {
-    padding: 8px 4vw;
-    font-size: 10px;
-  }
+.installation-site #collection-status:empty {
+  display: none;
+}
+
+.installation-site #instruction {
+  margin-left: auto;
+  text-align: right;
 }
 
 .installation-site.reading header {
@@ -361,38 +396,10 @@ body.installation-site {
   z-index: -1;
 }
 
-/* Logotipo Pages of you. */
-.installation-site h1.installation-title {
-  background: var(--paper);
-  border: .1em solid var(--yellow);
-  border-inline-width: .2em 0;
-  border-radius: .46em;
-  box-shadow: none;
-  padding: .52em clamp(10px, 2.6vw, 1.75em);
-  letter-spacing: -.035em;
-  text-transform: none;
-  white-space: nowrap;
-}
-
-.installation-site h1.installation-title em {
-  margin: 0;
-  color: var(--yellow);
-  font-style: normal;
-  font-weight: inherit;
-}
-
-/* Convite permanente para criar memorias no website. */
-.installation-site footer {
-  flex-wrap: wrap;
-  row-gap: 8px;
-}
 .installation-site .website-invitation {
-  flex: 0 0 100%;
+  order: -1;
   margin: 0;
   color: var(--paper);
-  font-size: clamp(12px, 1.2vw, 16px);
-  line-height: 1.5;
-  text-align: center;
 }
 .installation-site .website-invitation a {
   color: inherit;

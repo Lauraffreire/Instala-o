@@ -1,4 +1,6 @@
 /* Apresentação, seleção e deslocamento da estante. */
+const shelfHeights = [71, 86, 80, 72, 88, 83, 73, 87];
+
 function renderShelf() {
   const scrollPosition = $('#shelf').scrollLeft;
   const presets = PoyObjects.spinePresets;
@@ -16,8 +18,9 @@ function renderShelf() {
     const pattern = ['lines', 'grid', 'dots', 'stripes'].includes(spine.pattern) ? spine.pattern : 'none';
     return '<button class="spine spine-pattern-' + pattern + (preset ? ' spine-preset' : '') + (selectedId === book.id ? ' selected' : '') +
       '" data-book="' + escapeText(book.id) + '" style="--cover:' + color(background) +
-      ';--spine-pattern-color:' + color(patternColor) + ';--spine-radius:' + (preset?.radius || '0') + ';--height:' + (75 + (index * 17) % 25) +
-      '%;--lean:' + (index % 4 === 1 ? -3 : 0) + 'deg" aria-label="Abrir o livro de ' +
+      ';--spine-pattern-color:' + color(patternColor) + (preset?.radius ? ';--spine-radius:' + preset.radius : '') +
+      ';--height:' + shelfHeights[index % shelfHeights.length] +
+      '%;--lean:' + ([1, 5].includes(index % shelfHeights.length) ? -3 : 0) + 'deg" aria-label="Abrir o livro de ' +
       escapeText(book.name) + '"><i class="spine-art" aria-hidden="true" style="' + PoyObjects.spineArt(format, patternColor) + '"></i><span style="' + textStyle + '">' + escapeText(title) + '</span></button>';
   }).join('') :
     '<p class="shelf-empty">Esta estante está à espera de histórias.<br>Os livros públicos publicados no site aparecem aqui.</p>';
