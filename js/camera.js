@@ -78,7 +78,6 @@ function stopCamera() {
   poseModel = null;
   smoothedCursor = null;
   trackedWrist = null;
-  photoMotionSamples.clear();
   resetNavigation();
   fistStart = null;
   $('#hand-cursor').hidden = true;
@@ -97,14 +96,7 @@ function cameraLoop(now) {
       processHands(handModel.detectForVideo(video, now), now);
       if (poseModel && now - lastPose > 500) {
         lastPose = now;
-        const result = poseModel.detectForVideo(video, now);
-        const pose = result.landmarks?.find(points => bodyInFrame({landmarks: [points]}));
-        if (pose) lastPresence = now;
-        trackPhotoMotion('body', pose ? [11, 12, 23, 24].map(index => {
-          const point = pose[index];
-          return point?.visibility > .3 && point.x >= 0 && point.x <= 1 &&
-            point.y >= 0 && point.y <= 1 ? point : null;
-        }) : [], now);
+        if (bodyInFrame(poseModel.detectForVideo(video, now))) lastPresence = now;
       }
     }
     if (poseModel && currentBook && now - lastPresence > ABSENCE_MS) {

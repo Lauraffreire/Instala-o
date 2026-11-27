@@ -1,29 +1,12 @@
 /* Eventos e arranque. Carregar depois dos ficheiros em js/. */
 'use strict';
 
-function fitInstruction() {
-  const instruction = $('#instruction');
-  instruction.style.removeProperty('font-size');
-  const available = instruction.clientWidth;
-  const required = instruction.scrollWidth;
-  if (available > 0 && required > available) {
-    instruction.style.fontSize = parseFloat(getComputedStyle(instruction).fontSize) *
-      (available - 1) / required + 'px';
-  }
-}
-
 function hint(text) {
-  const instruction = $('#instruction');
-  const message = currentBook && hasDevelopingPhotos && photoProgress.get(spreadIndex) !== 1 ?
-    text + ' Move a mão ou o corpo para revelar a fotografia.' : text;
-  if (instruction.textContent === message) return;
-  instruction.textContent = message;
-  fitInstruction();
+  $('#instruction').textContent = text;
 }
 
-window.addEventListener('resize', fitInstruction);
-document.fonts?.ready.then(fitInstruction);
-
+$('#shelf').addEventListener('scroll', updateShelfArrows, { passive: true });
+window.addEventListener('resize', updateShelfArrows);
 $('#shelf-left').onclick = () => slideShelf(-1);
 $('#shelf-right').onclick = () => slideShelf(1);
 

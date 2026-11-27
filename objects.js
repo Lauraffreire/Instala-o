@@ -72,16 +72,7 @@ window.PoyObjects = (() => {
     { id: 'terra-lines', label: 'Duas linhas', background: '#dc734a', patternColor: '#d4c8a0', radius: '22% / 5%', path: 'M23 16V285M77 16V285' },
     { id: 'ochre-bands', label: 'Duas faixas', background: '#bf7c43', patternColor: '#d4c8a0', path: 'M20 278H81M20 285H81', strokeWidth: 4 }
   ];
-  const siteSpinePresets = [
-    { id: 'site-outline', label: 'Contorno', background: '#241816', patternColor: '#a13b38', path: 'M4 5H96V295H4ZM4 29H96M4 36H96', strokeWidth: 3 },
-    { id: 'site-top-lines', label: 'Linhas no topo', background: '#570900', patternColor: '#a13b38', radius: '32% / 10%', path: 'M0 27H100M0 40H100', strokeWidth: 4 },
-    { id: 'site-bottom-lines', label: 'Linhas na base', background: '#241816', patternColor: '#a13b38', path: 'M0 262H100M0 274H100', strokeWidth: 5 },
-    { id: 'site-double-ends', label: 'Linhas nas pontas', background: '#ef3b2d', patternColor: '#a13b38', path: 'M0 26H100M0 41H100M0 266H100M0 281H100', strokeWidth: 5 },
-    { id: 'site-low-band', label: 'Faixa na base', background: '#fffdfd', patternColor: '#a13b38', radius: '32% / 9%', path: 'M0 239H100', strokeWidth: 6 },
-    { id: 'site-high-band', label: 'Faixa no topo', background: '#fffdfd', patternColor: '#a13b38', path: 'M0 35H100', strokeWidth: 15 }
-  ];
-  const spinePreset = value => siteSpinePresets.find(preset => preset.id === value) ||
-    spinePresets.find(preset => preset.id === value);
+  const spinePreset = value => spinePresets.find(preset => preset.id === value);
   const spineTextColor = preset => preset.id === 'forest-lines' ? '#f7eed5' : '#10241c';
   const spineFormat = value => (spinePreset(value) || legacySpineFormats.includes(value)) ? value : 'plain';
   function spineArt(value, color='#ffffff') {
@@ -109,5 +100,5 @@ window.PoyObjects = (() => {
     const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 300" preserveAspectRatio="none">${art}</svg>`;
     return "background-image:url('data:image/svg+xml,"+encodeURIComponent(svg).replace(/'/g,'%27')+"');";
   }
-  return {presets:presets.filter(preset=>preset.id!=='clip-binder'),shapes,findShape,find,svg,style,spinePresets,siteSpinePresets,spinePreset,spineTextColor,spineFormat,spineArt};
+  return {presets:presets.filter(preset=>preset.id!=='clip-binder'),shapes,findShape,find,svg,style,spinePresets,spinePreset,spineTextColor,spineFormat,spineArt};
 })();

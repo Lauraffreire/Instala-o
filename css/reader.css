@@ -6,6 +6,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  animation: open-book .5s ease;
 }
 
 .reader-top {
@@ -34,49 +35,12 @@
 }
 
 #spread {
-  position: relative;
   display: flex;
   width: min(100%, calc((100svh - 280px)*1.42857));
   max-width: 1000px;
-  box-shadow: 0 15px 45px #24181625, 0 0 0 6px #fff;
+  box-shadow: 0 15px 45px #34463525, 0 0 0 6px #a5aa97;
   border-radius: 2px;
-  perspective: 1500px;
-}
-
-#spread.opening-cover {
-  box-shadow: none;
-}
-
-.reader-leaf {
-  position: absolute;
-  z-index: 2;
-  inset: 0 0 0 50%;
-  transform-origin: left center;
-  transform-style: preserve-3d;
-  pointer-events: none;
-  animation: reader-turn-leaf 620ms cubic-bezier(.32, .05, .28, 1) both;
-}
-
-.reader-leaf-backward {
-  inset: 0 50% 0 0;
-  transform-origin: right center;
-  --turn-angle: 180deg;
-}
-
-.reader-leaf > .sheet {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  backface-visibility: hidden;
-}
-
-.reader-leaf > .sheet + .sheet {
-  transform: rotateY(180deg);
-}
-
-@keyframes reader-turn-leaf {
-  from { transform: rotateY(0deg); }
-  to { transform: rotateY(var(--turn-angle, -180deg)); }
+  animation: turn-page .3s ease;
 }
 
 .sheet {
@@ -93,7 +57,7 @@
   box-shadow: inset -12px 0 20px -16px #3d433c80;
 }
 
-.sheet:nth-child(2) {
+.sheet:last-child {
   box-shadow: inset 12px 0 20px -16px #3d433c80;
   border-left: 1px solid #cfcbbd;
 }
@@ -119,23 +83,6 @@
   object-fit: cover;
   display: block;
   pointer-events: none;
-}
-
-.element.photo.developing-photo,
-#photo-view.developing-photo {
-  background: #f4ede1;
-}
-
-.developing-photo img {
-  --unrevealed: calc(1 - var(--photo-reveal, 0));
-  opacity: calc(1 - .72 * var(--unrevealed));
-  filter: saturate(calc(1 - .85 * var(--unrevealed)))
-    contrast(calc(1 - .42 * var(--unrevealed)))
-    blur(calc(2px * var(--unrevealed)));
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .developing-photo img { transition: opacity 180ms linear, filter 180ms linear; }
 }
 
 .element.postit {
@@ -206,9 +153,8 @@
 }
 
 .pagination span {
-  font-size: 1.2rem;
-  font-weight: 800;
-  color: #fff;
+  font-size: 11px;
+  color: #626b59;
   min-width: 100px;
   text-align: center;
 }
