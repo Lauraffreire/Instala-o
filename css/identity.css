@@ -35,7 +35,7 @@ select {
 }
 
 :focus-visible {
-  outline: 3px solid #b65336;
+  outline: 3px solid #fff;
   outline-offset: 5px;
 }
 
@@ -50,6 +50,7 @@ select {
 }
 
 .installation-site #shelf {
+  position: relative;
   border-bottom: 7px solid var(--green);
   box-shadow: none;
   padding-bottom: 0;
@@ -115,6 +116,23 @@ select {
   text-decoration: none;
 }
 
+.installation-site #instruction {
+  max-width: 100%;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.installation-site #instruction[data-side="right"] {
+  justify-self: end;
+  text-align: right;
+}
+
+.installation-site #instruction[data-side="left"] {
+  justify-self: start;
+  text-align: left;
+}
+
 .installation-site #return-shelf::before,
 .installation-site #previous::before,
 .installation-site #next::before {
@@ -140,15 +158,14 @@ select {
 
 .installation-site header,
 .installation-site footer {
-  border-color: #e7ad5166;
+  border: 0;
 }
 
 .installation-site #shelf {
-  border-bottom-color: var(--yellow);
+  border-bottom: clamp(3px, .85dvh, 7px) solid var(--paper);
 }
 
-.installation-site .reader-top,
-.installation-site .pagination {
+.installation-site .reader-top {
   background: var(--paper);
   color: var(--green);
   padding: 10px 16px;
@@ -157,7 +174,7 @@ select {
 
 .installation-site .spine.selected,
 .installation-site .spine:hover {
-  outline-color: var(--paper);
+  outline-color: #fff;
 }
 
 .installation-site #book-name {
@@ -177,31 +194,46 @@ body.installation-site {
 
 .installation-site header {
   flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-start;
   justify-content: center;
-  padding: clamp(12px, 3vh, 28px) 20px;
+  gap: clamp(6px, 1.2dvh, 12px);
+  padding: clamp(12px, 3dvh, 30px) clamp(18px, 3vw, 56px) 0;
 }
 
 .installation-site h1.installation-title {
   margin: 0;
-  padding: 8px 18px 12px;
-  background: var(--paper);
-  color: var(--green);
-  border-right: 5px solid var(--yellow);
-  font: 800 clamp(32px, min(7vw, 11vh), 100px)/1.08 var(--sans);
-  letter-spacing: -.065em;
+  color: var(--paper);
+  font: 800 clamp(26px, min(5.5vw, 7.5dvh), 56px)/1.08 var(--sans);
+  letter-spacing: -.035em;
   white-space: nowrap;
 }
 
 .installation-site .installation-title em {
-  color: var(--red);
+  color: var(--ink);
   font-style: normal;
-  font-weight: 500;
+}
+
+.installation-description {
+  margin: 0;
+  font-size: clamp(.75rem, min(1.25vw, 2.1dvh), 1rem);
+  font-weight: 700;
 }
 
 .installation-site #installation {
   flex: 1 1 0;
   min-height: 0;
-  padding: 16px 5vw 20px;
+  padding: 0 6vw;
+  container-type: size;
+}
+
+.installation-site #installation > :is(#shelf, .shelf-slide) {
+  --slot: min(100cqw / 8.1, max(0px, (100cqh - 24px) / 4.65));
+}
+
+.installation-site #installation > .shelf-slide {
+  --arrow-size: clamp(32px, 5vw, 48px);
+  --arrow-offset: max(4px, calc(50% - var(--slot) * 4.05 - var(--arrow-size) - 8px));
 }
 
 .installation-site #shelf {
@@ -210,50 +242,94 @@ body.installation-site {
   height: auto;
   max-height: none;
   justify-content: flex-start;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
-  padding-top: 24px;
+  overflow: hidden;
+  gap: calc(var(--slot) * .25);
+  width: min(100%, calc(var(--slot) * 8.1));
+  margin-inline: auto;
+  padding: 18px calc(var(--slot) * .42) 0;
 }
 
 .installation-site #shelf .spine {
-  flex: 1 0 clamp(80px, 10vw, 160px);
-  min-width: 80px;
-}
-
-.installation-site #shelf .spine-preset {
-  border-radius: var(--spine-radius);
+  flex: 0 0 var(--slot);
+  width: var(--slot);
+  max-width: none;
+  height: auto;
+  aspect-ratio: 1 / 4.65;
+  transform: none;
+  border-radius: var(--spine-radius, 0);
+  padding: 0;
   box-shadow: none;
 }
 
-.installation-site .spine-preset::before,
-.installation-site .spine-preset::after {
+.installation-site #shelf .spine-leaning {
+  /* A deslocação do topo acompanha o intervalo de um quarto da largura. */
+  transform: rotate(3.1deg);
+  transform-origin: bottom center;
+}
+
+.installation-site #shelf .spine span {
+  font-size: var(--spine-font-size, min(calc(var(--slot) * .34), 1.5rem));
+}
+
+.installation-site #shelf .spine::before,
+.installation-site #shelf .spine::after {
   content: none;
 }
 
-.installation-site #shelf::-webkit-scrollbar {
-  display: none;
+.installation-site #shelf [data-shelf-style="0"] {
+  background: linear-gradient(#872318 89%, var(--green) 89% 91%, #872318 91%);
+}
+
+.installation-site #shelf [data-shelf-style="1"] {
+  background: linear-gradient(var(--red) 6%, var(--green) 6% 11%, var(--red) 11% 12.5%,
+    var(--green) 12.5% 14%, var(--red) 14% 88%, var(--green) 88% 89.5%,
+    var(--red) 89.5% 91%, var(--green) 91% 95%, var(--red) 95%);
+}
+
+.installation-site #shelf [data-shelf-style="2"] {
+  border-radius: 22% / 5%;
+  background: linear-gradient(var(--paper) 17.5%, var(--green) 17.5% 19%, var(--paper) 19%);
+  color: var(--ink);
+}
+
+.installation-site #shelf [data-shelf-style="3"] {
+  background: linear-gradient(var(--ink) 88%, var(--green) 88% 89.6%, var(--ink) 89.6% 91.2%,
+    var(--green) 91.2% 92.8%, var(--ink) 92.8%);
+}
+
+.installation-site #shelf [data-shelf-style="4"] {
+  border-radius: 22% / 5%;
+  background: linear-gradient(#872318 8%, var(--green) 8% 9.4%, #872318 9.4% 10.5%,
+    var(--green) 10.5% 15%, #872318 15%);
+}
+
+.installation-site #shelf [data-shelf-style="5"] {
+  background: linear-gradient(var(--red) 90%, var(--green) 90% 95%, var(--red) 95%);
 }
 
 .installation-site footer {
   flex: 0 0 auto;
   min-height: 0;
-  padding: 12px 4vw;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 3px;
+  padding: 10px 4px 2px;
+  text-align: center;
 }
+
+.installation-site #collection-status:empty { display: none; }
 
 @media (max-height: 500px), (max-width: 600px) {
   .installation-site footer {
-    padding: 8px 4vw;
+    padding-top: 8px;
     font-size: 10px;
   }
 }
 
-.installation-site.reading header {
-  padding-block: 12px;
-}
-
-.installation-site.reading .installation-title {
-  font-size: clamp(28px, min(5vw, 8vh), 64px);
+.installation-site.reading header,
+.installation-site.reading .website-invitation {
+  display: none;
 }
 
 .installation-site #reader {
@@ -306,7 +382,7 @@ body.installation-site {
   font-size: clamp(18px, 3vh, 26px);
 }
 
-.installation-site #reader #spread {
+.installation-site #reader :is(#spread, #cover-preview) {
   height: 100%;
   width: auto;
   aspect-ratio: 10 / 7;
@@ -314,20 +390,41 @@ body.installation-site {
   min-height: 0;
 }
 
+.installation-site #cover-preview {
+  display: flex;
+  justify-content: flex-end;
+}
+
+#cover-preview > .sheet {
+  width: 50%;
+  height: 100%;
+  border-radius: 2px 6px 6px 2px;
+  box-shadow: 8px 8px 0 -3px #dbc6b6, 0 12px 28px #24181655;
+}
+
+.plain-cover .page-prose {
+  color: white;
+  text-shadow: 0 1px 5px #241816;
+}
+
+
 .installation-site #reader .pagination {
   margin: 0;
   padding: 6px 14px;
 }
 
-@media (max-width: 600px) {
-  .installation-site.reading header {
-    padding-top: 72px;
-  }
+.installation-site #reader:has(#cover-preview:not([hidden])) .pagination {
+  visibility: hidden;
+}
+
+.installation-site.reading #reader {
+  top: clamp(72px, 12dvh, 120px);
 }
 
 .installation-site #return-shelf {
   position: fixed;
-  inset: max(20px, env(safe-area-inset-top)) auto auto max(20px, env(safe-area-inset-left));
+  inset: max(clamp(32px, 5dvh, 48px), env(safe-area-inset-top)) auto auto
+    max(clamp(44px, 3.6vw, 64px), env(safe-area-inset-left));
   z-index: 20;
   display: flex;
   align-items: center;
@@ -338,10 +435,10 @@ body.installation-site {
   min-height: 44px;
   margin: 0;
   padding: 0;
-  border: 1px solid #c9bfad;
+  border: 1px solid var(--line);
   border-radius: 50%;
-  background: #f7eed5;
-  color: #173b2d;
+  background: var(--paper);
+  color: var(--ink);
   font-size: 0;
   line-height: 1;
 }
@@ -354,6 +451,7 @@ body.installation-site {
 .spine-art {
   position: absolute;
   inset: 0;
+  border-radius: inherit;
   background-position: center;
   background-size: 100% 100%;
   background-repeat: no-repeat;
@@ -361,33 +459,7 @@ body.installation-site {
   z-index: -1;
 }
 
-/* Logotipo Pages of you. */
-.installation-site h1.installation-title {
-  background: var(--paper);
-  border: .1em solid var(--yellow);
-  border-inline-width: .2em 0;
-  border-radius: .46em;
-  box-shadow: none;
-  padding: .52em clamp(10px, 2.6vw, 1.75em);
-  letter-spacing: -.035em;
-  text-transform: none;
-  white-space: nowrap;
-}
-
-.installation-site h1.installation-title em {
-  margin: 0;
-  color: var(--yellow);
-  font-style: normal;
-  font-weight: inherit;
-}
-
-/* Convite permanente para criar memorias no website. */
-.installation-site footer {
-  flex-wrap: wrap;
-  row-gap: 8px;
-}
 .installation-site .website-invitation {
-  flex: 0 0 100%;
   margin: 0;
   color: var(--paper);
   font-size: clamp(12px, 1.2vw, 16px);
@@ -397,7 +469,6 @@ body.installation-site {
 .installation-site .website-invitation a {
   color: inherit;
   font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: none;
   overflow-wrap: anywhere;
 }

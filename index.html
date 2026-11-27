@@ -22,7 +22,8 @@
   </head>
   <body class="installation-site">
     <header>
-      <h1 class="installation-title"><span>Pages</span> <em>of</em> <span>you.</span></h1>
+      <h1 class="installation-title">Pages of <em>you</em>.</h1>
+      <p class="installation-description">Um espaço para preservar e partilhar memórias de pessoas desaparecidas.</p>
     </header>
     <main id="installation" tabindex="-1">
       <section id="shelf" aria-label="Estante de livros">
@@ -38,20 +39,21 @@
         </div>
         <h2 id="book-name">
         </h2>
+        <div id="cover-preview" hidden></div>
         <div id="spread">
         </div>
         <nav class="pagination" aria-label="Folhear livro">
-          <button id="previous" data-dwell aria-label="Páginas anteriores">←</button>
+          <button id="previous" data-dwell data-dwell-repeat aria-label="Páginas anteriores">←</button>
           <span id="page-status" role="status">
           </span>
-          <button id="next" data-dwell aria-label="Páginas seguintes">→</button>
+          <button id="next" data-dwell data-dwell-repeat aria-label="Páginas seguintes">→</button>
         </nav>
       </section>
     </main>
     <footer>
+      <p class="website-invitation">Visita <a href="https://lauraffreire.github.io/pagesofyou/" target="_blank" rel="noopener noreferrer">lauraffreire.github.io/pagesofyou/</a> para criar as tuas memórias.</p>
       <span id="collection-status" role="status">A carregar os livros públicos online…</span>
       <span id="instruction" role="status">A preparar a instalação…</span>
-      <p class="website-invitation">Visita <a href="https://lauraffreire.github.io/pagesofyou/" target="_blank" rel="noopener noreferrer">lauraffreire.github.io/pagesofyou/</a> para criar as tuas memórias.</p>
     </footer>
     <div id="hand-cursor" hidden aria-hidden="true">
       <svg viewBox="0 0 48 48">

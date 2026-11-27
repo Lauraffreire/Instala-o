@@ -15,23 +15,44 @@ function smoothHandCursor(previous, raw, elapsed = 1000 / 60) {
   };
 }
 
+let coverSwipe = null;
+
 function resetNavigation() {
   navigationGesture = null;
+  coverSwipe = null;
+}
+
+function detectCoverSwipe(palm, now) {
+  const bounds = coverSlotBounds();
+  const x = (1 - palm.x) * innerWidth;
+  const y = palm.y * innerHeight;
+  const padX = Math.max(48, bounds.width * .45);
+  const padY = Math.max(40, bounds.height * .25);
+  if (!bounds.width || now - lastGesture < 300 || x < bounds.left - padX ||
+      x > bounds.right + padX || y < bounds.top - padY || y > bounds.bottom + padY) {
+    coverSwipe = null;
+    return false;
+  }
+  if (!coverSwipe || now - coverSwipe.lastSeen > 350 || now - coverSwipe.started > 1100 ||
+      x > coverSwipe.x || Math.abs(y - coverSwipe.y) > Math.max(48, bounds.height * .35)) {
+    coverSwipe = {x, y, started: now, lastSeen: now};
+    return false;
+  }
+  coverSwipe.lastSeen = now;
+  return coverSwipe.x - x >= Math.max(28, bounds.width * .18) &&
+    coverSwipe.x - x > Math.abs(y - coverSwipe.y);
 }
 
 // A lateral prepara o sentido; a chegada ao centro confirma uma única ação.
 function navigationDirection(hand, now) {
-  let x = 1-hand[9].x;
-  if (currentBook) {
-    const bounds = $('#spread').getBoundingClientRect();
-    const screenX = x*innerWidth, screenY = hand[9].y*innerHeight;
-    if (!bounds.width || !bounds.height || screenX<bounds.left || screenX>bounds.right ||
-        screenY<bounds.top || screenY>bounds.bottom) {
-      resetNavigation();
-      return 0;
-    }
-    x = (screenX-bounds.left)/bounds.width;
+  const bounds = $(currentBook ? '#spread' : '#shelf').getBoundingClientRect();
+  const screenX = (1 - hand[9].x) * innerWidth, screenY = hand[9].y * innerHeight;
+  if (!bounds.width || !bounds.height || screenX < bounds.left || screenX > bounds.right ||
+      screenY < bounds.top || screenY > bounds.bottom) {
+    resetNavigation();
+    return 0;
   }
+  const x = (screenX - bounds.left) / bounds.width;
   if (!navigationGesture || now-navigationGesture.lastSeen > NAVIGATION.gapMs) {
     navigationGesture = {armed:false,centerSince:null,candidate:0,since:null,lastSeen:now};
   }
@@ -51,7 +72,8 @@ function navigationDirection(hand, now) {
     return direction;
   }
   gesture.centerSince=null;
-  const direction = x >= NAVIGATION.right ? 1 : x <= NAVIGATION.left ? -1 : 0;
+  const direction = currentBook ? (x >= NAVIGATION.right ? 1 : x <= NAVIGATION.left ? -1 : 0) :
+    shelfEdgeDirection(screenX, screenY);
   if (!direction || direction !== gesture.candidate) {
     gesture.candidate=direction;
     gesture.since=direction ? now : null;
@@ -65,11 +87,11 @@ function navigationDirection(hand, now) {
 }
 
 function navigationHint() {
-  const center = currentBook ? 'ao centro do livro' : 'ao centro do ecrã';
+  const center = currentBook ? 'ao centro do livro' : 'ao centro da estante';
   return navigationGesture?.armed ?
     ('Traz a mão '+center+(navigationGesture.direction>0 ? ' para avançar.' : ' para recuar.')) :
     (currentBook ? 'Dentro do livro: margem direita → centro avança; margem esquerda → centro recua.' :
-      'Mão aberta: direita → centro para avançar; esquerda → centro para recuar.');
+      'Mão aberta: último livro à direita → centro para avançar; primeiro à esquerda → centro para recuar.');
 }
 // BetweenLines usa ombros e ancas; só consideramos pontos visíveis no enquadramento.
 function bodyInFrame(result) {
@@ -88,6 +110,7 @@ function palmArea(hand) {
 function processHands(result, now) {
   const hands = result.landmarks || [];
   if (!hands.length) {
+    trackPhotoMotion('hand', [], now);
     drawHandFeedback([]);
     $('#hand-cursor').hidden = true;
     smoothedCursor = null;
@@ -97,7 +120,8 @@ function processHands(result, now) {
     resetDwell();
     if (gesturePhoto) closePhoto();
     if (now - lastHandSeen > 1500) hint(currentBook ?
-      'Volta a enquadrar a mão para continuar. O livro permanece aberto.' :
+      (coverClosed ? 'Volta a enquadrar a mão para abrir a capa.' :
+        'Volta a enquadrar a mão para continuar. O livro permanece aberto.') :
       'Enquadra a mão para explorar a estante.');
     return;
   }
@@ -106,7 +130,14 @@ function processHands(result, now) {
   const nearest = hands.reduce((best,item) => palmArea(item) > palmArea(best) ? item : best);
   const previous = trackedWrist && hands.reduce((best,item) => distance(item[0],trackedWrist) < distance(best[0],trackedWrist) ? item : best);
   const hand = previous && distance(previous[0],trackedWrist) < .15 ? previous : nearest;
-  const worldHand = result.worldLandmarks?.[hands.indexOf(hand)] || null;
+  const handIndex = hands.indexOf(hand);
+  const handedness = (result.handedness || result.handednesses)?.[handIndex]?.[0];
+  if ((handedness?.score ?? 1) >= .7 && ['Left', 'Right'].includes(handedness?.categoryName)) {
+    $('#instruction').dataset.side = handedness.categoryName === 'Left' ? 'right' : 'left';
+  }
+  if (trackedWrist && previous !== hand) photoMotionSamples.delete('hand');
+  trackPhotoMotion('hand', [hand[0], hand[5], hand[9], hand[17]], now);
+  const worldHand = result.worldLandmarks?.[handIndex] || null;
   drawHandFeedback(hands,hand);
   if (trackedWrist && distance(trackedWrist, hand[0]) > .2) {
     smoothedCursor = null;
@@ -135,7 +166,7 @@ function processHands(result, now) {
   const open = extended.every(Boolean),
     closed = extended.every(value => !value) && !thumbOpen;
   const navigating = open;
-  hint(closed ? (currentBook ?
+  hint(coverClosed ? coverGestureHint : closed ? (currentBook ?
     'Abre a mão para folhear: direita → centro avança; esquerda → centro recua. Aponta para selecionar os botões.' :
     'Fecho reconhecido. Puxa a mão para o corpo para abrir o livro.') : pointing ?
     'Indicador reconhecido. Mantém o cursor sobre um botão.' : open ?
@@ -151,12 +182,21 @@ function processHands(result, now) {
   cursor.hidden = false;
   cursor.style.left = x + 'px';
   cursor.style.top = y + 'px';
+  if (coverClosed) {
+    dwellAt(x, y, pointing, now);
+    if (coverClosed && detectCoverSwipe(palm, now)) {
+      lastGesture = now;
+      openCover();
+    }
+    return;
+  }
   const spread = distance(hand[4], hand[8]) / scale;
-  if (currentBook && !navigating && extended[0] && thumbOpen && spread > .8) {
+  if (currentBook && !coverClosed && !navigating && extended[0] && thumbOpen && spread > .8) {
     if (!$('#photo-view').open) {
       const target = document.elementFromPoint(x, y)?.closest('[data-photo]');
       if (target) {
-        showPhoto(target.dataset.photo, true);
+        showPhoto(target.dataset.photo, true, target.querySelector('img')?.alt || target.alt,
+          target.classList.contains('developing-photo'));
         zoomStart = spread;
       }
     }
@@ -176,9 +216,9 @@ function processHands(result, now) {
   if (navigating) {
     const direction = navigationDirection(hand, now);
     if (direction) {
+      lastGesture = now;
       if (currentBook) turn(direction);
       else slideShelf(direction);
-      lastGesture = now;
       hint((direction > 0 ? 'Avançar. ' : 'Recuar. ') + 'Leva a mão à lateral e volta ao centro para repetir.');
     } else hint(navigationHint());
   } else resetNavigation();
@@ -201,7 +241,7 @@ function processHands(result, now) {
       } else hint('Mantém os dedos fechados e puxa a mão na tua direção.');
     } else {
       fistStart = null;
-      if (!navigating && !pointing) hint('Mão aberta: direita → centro avança; esquerda → centro recua. Fecha os dedos e puxa para abrir um livro.');
+      if (!navigating && !pointing) hint(navigationHint() + ' Fecha os dedos e puxa para abrir um livro.');
     }
   }
 }
@@ -228,9 +268,12 @@ function dwellAt(x, y, pointing, now) {
   const progress = Math.min(1, (now - dwellStart) / DWELL_MS);
   $('#hand-cursor').style.setProperty('--progress', progress);
   if (progress === 1 && !dwellDone) {
-    dwellDone = true;
     target.click();
     lastGesture = now;
     resetNavigation();
+    if (target.hasAttribute('data-dwell-repeat')) {
+      dwellStart = now;
+      $('#hand-cursor').style.setProperty('--progress', 0);
+    } else dwellDone = true;
   }
 }

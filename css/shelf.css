@@ -58,7 +58,7 @@
 
 .spine:hover,
 .spine.selected {
-  outline: 3px solid #344635;
+  outline: 3px solid #fff;
   outline-offset: 4px;
   translate: 0 -12px;
   background-color: var(--cover);

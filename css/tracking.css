@@ -12,7 +12,7 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #344635;
+  background: #fff;
   top: 19px;
   left: 19px;
   box-shadow: 0 0 0 4px #fff9;
@@ -26,36 +26,10 @@
 
 #hand-cursor circle {
   fill: none;
-  stroke: #344635;
+  stroke: #fff;
   stroke-width: 3;
   stroke-dasharray: 126;
   stroke-dashoffset: calc(126*(1 - var(--progress, 0)));
-}
-
-@keyframes open-book {
-
-  from {
-    opacity: 0;
-    transform: translateY(35px) scale(.85)
-  }
-
-  to {
-    opacity: 1;
-    transform: none
-  }
-}
-
-@keyframes turn-page {
-
-  from {
-    opacity: .5;
-    transform: perspective(1000px) rotateY(-4deg)
-  }
-
-  to {
-    opacity: 1;
-    transform: none
-  }
 }
 
 @media(max-width:700px) {

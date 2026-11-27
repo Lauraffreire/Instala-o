@@ -1,28 +1,24 @@
 /* Identidade visual: definição única das cores e fontes. */
 :root {
   color-scheme: light;
-  --paper: #f7eed5;
-  --ink: #173b2d;
-  --muted: #53634c;
-  --wood: #e7ad51;
-  --line: #c5b88f;
+  --paper: #fffdfd;
+  --ink: #241816;
+  --muted: #765b58;
+  --wood: var(--paper);
+  --line: #d2aaa6;
   font-family: var(--sans);
   color: var(--ink);
   background: var(--paper);
-  --green: #173b2d;
+  --green: #a13b38;
   --lime: var(--paper);
-  --red: #dc7247;
+  --red: #ef3b2d;
   --pink: var(--paper);
   --olive: #8c914f;
   --blue: #70988a;
-  --yellow: #e7ad51;
+  --yellow: var(--red);
   --sans: 'Manrope', 'Trebuchet MS', Arial, sans-serif;
   --serif: var(--sans);
   --display-font: var(--sans);
-}
-
-body.installation-site #return-shelf {
-  left: max(40px, env(safe-area-inset-left));
 }
 
 body.installation-site .shelf-slide {
@@ -32,8 +28,8 @@ body.installation-site .shelf-slide {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: var(--arrow-size);
+  height: var(--arrow-size);
   padding: 0 0 5px;
   border: 1px solid var(--yellow);
   border-radius: 50%;
@@ -42,14 +38,15 @@ body.installation-site .shelf-slide {
   font-size: 40px;
   line-height: 1;
   box-shadow: 0 3px 12px #0003;
+  transform: translateY(-50%);
 }
 
 #shelf-left {
-  left: 12px;
+  left: var(--arrow-offset);
 }
 
 #shelf-right {
-  right: 12px;
+  right: var(--arrow-offset);
 }
 
 * {
@@ -84,7 +81,7 @@ button:hover {
 
 button:focus-visible,
 a:focus-visible {
-  outline: 3px solid #6c815c;
+  outline: 3px solid #fff;
   outline-offset: 5px;
 }
 
