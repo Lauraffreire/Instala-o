@@ -45,7 +45,6 @@ function openBook(id) {
   $('#shelf').inert = true;
   $('#reader').hidden = false;
   $('#book-name').textContent = book.name;
-  $('#book-code').textContent = 'Código · ' + (book.code || 'POY-' + book.id.slice(0, 8).toUpperCase());
   renderSpread();
   resetNavigation();
   hint('Dentro do livro, mão aberta: margem direita → centro avança; margem esquerda → centro recua.');
