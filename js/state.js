@@ -16,7 +16,8 @@ let books = [],
   currentBook = null,
   spreadIndex = 0,
   selectedId = null,
-  readingPages = [];
+  readingPages = [],
+  storageSnapshot = null;
 let cameraRunning = false,
   cameraStarting = false,
   stream = null,
@@ -42,3 +43,5 @@ const ABSENCE_MS = 60000,
   DWELL_MS = 1300;
 const HAND_COLOR = '#c34b38';
 const HAND_DETAIL_COLOR = '#f6b799';
+
+let collectionLoading = false;

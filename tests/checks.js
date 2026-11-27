@@ -31,16 +31,6 @@
       if (testErrors.length) throw Error(testErrors.join('; '));
       await wait();
     }
-    if (typeof phaseTwoBooks !== 'undefined') {
-      assert(books.map(book => book.id).join(',') === 'marta,beatriz,rui,helena,joana,paulo,ines' &&
-        document.querySelectorAll('[data-book]').length === 7, 'Estante apresenta os sete livros locais');
-      openBook('marta');
-      assert(readingPages.length === 3 && readingPages[1].title === 'O vaso azul',
-        'Livro local apresenta as memórias fictícias');
-      returnToShelf();
-      books = [structuredClone(testBook)];
-      renderShelf();
-    }
     assert(document.querySelectorAll('[data-book]').length === 1, 'Carregar e apresentar livros públicos');
     const defaultSpine = document.querySelector('.spine-preset');
     assert(defaultSpine && getComputedStyle(defaultSpine).backgroundColor === 'rgb(144, 150, 83)' &&
@@ -134,45 +124,39 @@
     move(-1,shelfTime+2500);
     assert(slides.join(',') === '1,-1', 'Direita e esquerda para centro percorrem a estante nos dois sentidos');
     slideShelf = originalSlide;
-    if (typeof phaseTwoBooks !== 'undefined') {
-      loadBooks();
-      assert(books === phaseTwoBooks && document.querySelectorAll('[data-book]').length === 7,
-        'A coleção local permanece fixa');
-    } else {
-      openBook(testBook.id);
-      testBooks = [];
-      await loadBooks();
-      assert(currentBook === null && !document.querySelectorAll('[data-book]').length, 'Remoção de livro publicado atualiza a instalação');
-      const clientSource = await (await fetch('/supabase/client.js')).text();
-      let clientOptions;
-      const queryFilters = [];
-      const rows = Array.from({length:101}, (_, index) => ({
-        id: String(index), owner_id: 'test-owner', visibility: 'public',
-        updated_at: 'test-revision', data: {name: 'Livro ' + index, memories: []}
-      }));
-      const testWindow = {
-        POY_SUPABASE_CONFIG: {url: 'https://example.test', publishableKey: 'test-key'},
-        supabase: {createClient: (url, key, options) => {
-          clientOptions = options;
-          return {from: name => {
-            if (name !== 'poy_books') throw Error('Consulta fora da coleção de livros');
-            const query = {
-              select: () => query,
-              eq: (name, value) => {queryFilters.push([name,value]); return query;},
-              order: () => query,
-              range: async (start, end) => ({data: rows.slice(start, end+1)})
-            };
-            return query;
-          }};
-        }}
-      };
-      const client = new Function('window', clientSource + ';return window.PoyCloud;')(testWindow);
-      const collection = await client.publicBooks();
-      assert(collection.length === 101 && queryFilters.every(([name,value]) => name === 'visibility' && value === 'public'), 'Cliente Supabase pagina e filtra livros públicos');
-      assert(!clientOptions.auth.persistSession && !clientOptions.auth.autoRefreshToken && !clientOptions.auth.detectSessionInUrl, 'Cliente da instalação não reutiliza sessões');
-    }
+    openBook(testBook.id);
+    testBooks = [];
+    await loadBooks();
+    assert(currentBook === null && !document.querySelectorAll('[data-book]').length, 'Remoção de livro publicado atualiza a instalação');
     stopCamera();
     assert(testStopped && !cameraRunning && handModel === null && poseModel === null, 'Libertar câmara e modelos ao terminar');
+    const clientSource = await (await fetch('/supabase/client.js')).text();
+    let clientOptions;
+    const queryFilters = [];
+    const rows = Array.from({length:101}, (_, index) => ({
+      id: String(index), owner_id: 'test-owner', visibility: 'public',
+      updated_at: 'test-revision', data: {name: 'Livro ' + index, memories: []}
+    }));
+    const testWindow = {
+      POY_SUPABASE_CONFIG: {url: 'https://example.test', publishableKey: 'test-key'},
+      supabase: {createClient: (url, key, options) => {
+        clientOptions = options;
+        return {from: name => {
+          if (name !== 'poy_books') throw Error('Consulta fora da coleção de livros');
+          const query = {
+            select: () => query,
+            eq: (name, value) => {queryFilters.push([name,value]); return query;},
+            order: () => query,
+            range: async (start, end) => ({data: rows.slice(start, end+1)})
+          };
+          return query;
+        }};
+      }}
+    };
+    const client = new Function('window', clientSource + ';return window.PoyCloud;')(testWindow);
+    const collection = await client.publicBooks();
+    assert(collection.length === 101 && queryFilters.every(([name,value]) => name === 'visibility' && value === 'public'), 'Cliente Supabase pagina e filtra livros públicos');
+    assert(!clientOptions.auth.persistSession && !clientOptions.auth.autoRefreshToken && !clientOptions.auth.detectSessionInUrl, 'Cliente da instalação não reutiliza sessões');
     assert(!testErrors.length, 'Sem erros JavaScript: ' + testErrors.join('; '));
     document.body.innerHTML = '<pre id="test-result">PASS\n' + checks.join('\n') + '\nSTYLES:' + JSON.stringify(styles) + '</pre>';
   } catch (error) {

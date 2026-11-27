@@ -7,8 +7,10 @@
     <title>Pages of You — Instalação</title>
     <link rel="stylesheet" href="estilos.css">
     <link rel="stylesheet" href="identidade.css">
+    <script src="supabase/vendor/supabase-2.49.8.js" defer></script>
+    <script src="supabase/config.js" defer></script>
+    <script src="supabase/client.js" defer></script>
     <script src="objects.js" defer></script>
-    <script src="js/dados.js" defer></script>
     <script src="js/state.js" defer></script>
     <script src="js/hand-feedback.js" defer></script>
     <script src="js/collection.js" defer></script>
@@ -30,6 +32,9 @@
       <section id="reader" hidden aria-label="Livro aberto">
         <div class="reader-top">
           <button id="return-shelf" data-dwell>← Voltar à estante</button>
+          <span id="book-code">
+          </span>
+          <small class="book-code-help">Usa este código no site para contribuir com uma memória.</small>
         </div>
         <h2 id="book-name">
         </h2>
@@ -44,8 +49,9 @@
       </section>
     </main>
     <footer>
+      <span id="collection-status" role="status">A carregar os livros públicos online…</span>
       <span id="instruction" role="status">A preparar a instalação…</span>
-      <p class="website-invitation">Consulta os livros no <a href="https://lauraffreire.github.io/pagesofyou/#biblioteca" target="_blank" rel="noopener noreferrer">site da fase 2</a>.</p>
+      <p class="website-invitation">Visita <a href="https://lauraffreire.github.io/pagesofyou/" target="_blank" rel="noopener noreferrer">lauraffreire.github.io/pagesofyou/</a> para criar as tuas memórias.</p>
     </footer>
     <div id="hand-cursor" hidden aria-hidden="true">
       <svg viewBox="0 0 48 48">

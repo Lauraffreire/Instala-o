@@ -28,6 +28,8 @@ document.addEventListener('keydown', event => {
     event.stopImmediatePropagation();
   }
 }, true);
+window.addEventListener('focus', loadBooks);
+setInterval(loadBooks, 10000);
 window.addEventListener('pagehide', stopCamera);
 window.addEventListener('pageshow', () => {
   if (!cameraRunning && !cameraStarting) startCamera();
