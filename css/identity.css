@@ -401,6 +401,11 @@ body.installation-site {
   margin: 0;
   color: var(--paper);
 }
+
+.installation-site:not(.reading) .website-invitation {
+  display: none;
+}
+
 .installation-site .website-invitation a {
   color: inherit;
   font-weight: 700;
