@@ -33,6 +33,7 @@ async function startCamera() {
       minTrackingConfidence: .6
     });
     cameraRunning = true;
+    document.body.classList.add('gestures-active');
     lastPresence = performance.now();
     lastHandSeen = lastPresence;
     lastFrame = -1;
@@ -57,10 +58,7 @@ async function startCamera() {
     }
   } catch (error) {
     stopCamera();
-    hint(error.name === 'NotAllowedError' ?
-      'Permite o acesso à câmara nas definições do navegador para iniciar a instalação.' : error.name ===
-      'NotFoundError' ? 'Liga uma câmara para iniciar a instalação.' :
-      'Não foi possível iniciar os gestos. ' + String(error.message || error).slice(0, 180));
+    hint('Gestos indisponíveis. Clica numa lombada para abrir o livro.');
     console.error('Falha ao iniciar a instalação:', error);
   } finally {
     cameraStarting = false;
@@ -69,6 +67,7 @@ async function startCamera() {
 
 function stopCamera() {
   cameraRunning = false;
+  document.body.classList.remove('gestures-active');
   stream?.getTracks().forEach(track => track.stop());
   stream = null;
   $('#camera').srcObject = null;

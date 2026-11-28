@@ -31,7 +31,9 @@
       if (testErrors.length) throw Error(testErrors.join('; '));
       await wait();
     }
-    assert(document.querySelectorAll('[data-book]').length === 1, 'Carregar e apresentar livros públicos');
+    assert(document.querySelectorAll('[data-book]').length === phaseTwoBooks.length, 'Carregar a coleção local');
+    books = [structuredClone(testBook)];
+    renderShelf();
     const defaultSpine = document.querySelector('.spine-preset');
     assert(defaultSpine && getComputedStyle(defaultSpine).backgroundColor === 'rgb(144, 150, 83)' &&
       getComputedStyle(defaultSpine.querySelector('.spine-art')).backgroundImage !== 'none',
@@ -124,12 +126,10 @@
     move(-1,shelfTime+2500);
     assert(slides.join(',') === '1,-1', 'Direita e esquerda para centro percorrem a estante nos dois sentidos');
     slideShelf = originalSlide;
-    openBook(testBook.id);
-    testBooks = [];
-    await loadBooks();
-    assert(currentBook === null && !document.querySelectorAll('[data-book]').length, 'Remoção de livro publicado atualiza a instalação');
     stopCamera();
     assert(testStopped && !cameraRunning && handModel === null && poseModel === null, 'Libertar câmara e modelos ao terminar');
+    document.querySelector('[data-book="test-book"]').click();
+    assert(currentBook?.id === testBook.id, 'Ler um livro sem câmara');
     const clientSource = await (await fetch('/supabase/client.js')).text();
     let clientOptions;
     const queryFilters = [];

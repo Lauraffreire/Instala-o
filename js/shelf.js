@@ -23,7 +23,7 @@ function renderShelf() {
       '%;--lean:' + ([1, 5].includes(index % shelfHeights.length) ? -3 : 0) + 'deg" aria-label="Abrir o livro de ' +
       escapeText(book.name) + '"><i class="spine-art" aria-hidden="true" style="' + PoyObjects.spineArt(format, patternColor) + '"></i><span style="' + textStyle + '">' + escapeText(title) + '</span></button>';
   }).join('') :
-    '<p class="shelf-empty">Esta estante está à espera de histórias.<br>Os livros públicos publicados no site aparecem aqui.</p>';
+    '<p class="shelf-empty">Esta estante está à espera de histórias.</p>';
   $('#shelf').scrollLeft = scrollPosition;
   updateShelfArrows();
 }

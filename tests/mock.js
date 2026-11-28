@@ -11,11 +11,6 @@ window.testBook = {
     {background: '#f7eed5', elements: [{id: 'photo', type: 'photo', src: testPhoto, text: 'Fotografia de teste', x: 50, y: 50, width: 300, height: 300}]}
   ], memories: [{id: 'test-memory', title: 'Uma memória', text: 'Uma história de teste.', author: 'Teste'}]
 };
-window.testBooks = [testBook];
-window.PoyCloud = {
-  publicBooks: async () => structuredClone(testBooks),
-  message: error => error.message || String(error)
-};
 window.testOptions = {};
 window.testStopped = false;
 Object.defineProperty(navigator, 'mediaDevices', {value: {

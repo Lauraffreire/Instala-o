@@ -127,15 +127,7 @@
   z-index: 15;
 }
 
-#collection-status {
-  display: block;
-  max-width: 85vw;
-  margin: 0 auto 8px;
-  font-size: 12px;
-  opacity: .8;
-}
-
-body,
-button {
+.gestures-active,
+.gestures-active button {
   cursor: none;
 }

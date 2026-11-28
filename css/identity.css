@@ -274,10 +274,6 @@ body.installation-site {
   font-size: clamp(9px, .85vw, 16px);
 }
 
-.installation-site #collection-status:empty {
-  display: none;
-}
-
 .installation-site #instruction {
   margin-left: auto;
   text-align: right;

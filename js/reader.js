@@ -48,7 +48,8 @@ function openBook(id) {
   $('#book-code').textContent = 'Código · ' + (book.code || 'POY-' + book.id.slice(0, 8).toUpperCase());
   renderSpread();
   resetNavigation();
-  hint('Dentro do livro, mão aberta: margem direita → centro avança; margem esquerda → centro recua.');
+  hint(cameraRunning ? 'Dentro do livro, mão aberta: margem direita → centro avança; margem esquerda → centro recua.' :
+    'Usa os botões para folhear ou voltar à estante.');
   $('#return-shelf').focus({
     preventScroll: true
   });
@@ -64,7 +65,8 @@ function returnToShelf() {
   document.body.classList.remove('reading');
   $('#reader').hidden = true;
   $('#shelf').inert = false;
-  hint('Percorre a estante com a mão. Fecha os dedos e puxa para abrir.');
+  hint(cameraRunning ? 'Percorre a estante com a mão. Fecha os dedos e puxa para abrir.' :
+    'Clica numa lombada para abrir o livro.');
   const button = [...$('#shelf').querySelectorAll('[data-book]')].find(node => node.dataset.book ===
     selectedId);
   button?.focus({
